@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Família Trindade e suas recordações</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(#a7d8ff, #ffffff);
+  text-align: center;
+}
+
+.hidden { display: none; }
+
+.container { padding: 30px; }
+
+h1 { color: #1e4fa3; }
+
+.card {
+  background: white;
+  border-radius: 18px;
+  padding: 20px;
+  max-width: 420px;
+  margin: 20px auto;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+}
+
+input {
+  width: 90%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+}
+
+button {
+  background: #1e90ff;
+  color: white;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+button:hover { background: #187bcd; }
+
+.profile-pic {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #1e90ff;
+}
+
+/* STITCH */
+.stitch {
+  position: fixed;
+  width: 90px;
+  animation: flutuar 4s ease-in-out infinite;
+  z-index: 2;
+}
+
+.stitch.left { bottom: 20px; left: 20px; }
+.stitch.right { top: 20px; right: 20px; }
+
+@keyframes flutuar {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+  100% { transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<img src="stitch.gif" class="stitch left">
+<img src="stitch.gif" class="stitch right">
+
+<!-- HOME -->
+<div class="container" id="home">
+  <h1>Família Trindade e suas recordações</h1>
+  <p>✨ Um espaço especial para guardar vídeos e memórias ✨</p>
+  <button onclick="irLogin()">Entrar</button>
+</div>
+
+<!-- LOGIN -->
+<div class="container hidden" id="login">
+  <div class="card">
+    <h2>Login</h2>
+    <input id="user" placeholder="Usuário">
+    <input id="pass" type="password" placeholder="Senha">
+    <button onclick="logar()">Entrar</button>
+    <p id="error" style="color:red;"></p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="container hidden" id="dashboard">
+  <h1 id="welcome"></h1>
+
+  <img id="photo" class="profile-pic" src="https://via.placeholder.com/120">
+  <br><br>
+
+  <input type="file" accept="image/*" onchange="trocarFoto(event)">
+  <br><br>
+
+  <button onclick="voltarLogin()">Sair / Voltar para Login</button>
+
+  <div class="card">
+    <h3>🎥 Seus Vídeos</h3>
+    <div id="videosArea"></div>
+  </div>
+
+  <div class="card">
+    <h3>👤 Perfil do Membro</h3>
+    <p><strong>Tempo de membro:</strong> <span id="tempo"></span></p>
+    <p><strong>Nível:</strong> <span id="nivel"></span></p>
+  </div>
+</div>
+
+<script>
+let usuarioLogado = "";
+
+const users = {
+  tatytrindade: {
+    senha: "trindade25",
+    nome: "Taty Trindade",
+    nivel: 30,
+    tempo: "1 ano e 4 meses",
+    pasta: "videos/tatytrindade/"
+  },
+  taylor2004: {
+    senha: "taylor21",
+    nome: "Taylor",
+    nivel: 50,
+    tempo: "9 meses",
+    pasta: "videos/taylor2004/"
+  }
+};
+
+function irLogin() {
+  home.classList.add("hidden");
+  login.classList.remove("hidden");
+}
+
+function logar() {
+  const u = user.value.trim();
+  const p = pass.value.trim();
+
+  if (users[u] && users[u].senha === p) {
+    usuarioLogado = u;
+
+    login.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+
+    welcome.innerText = "Bem-vindo(a), " + users[u].nome + " 💙";
+    nivel.innerText = users[u].nivel;
+    tempo.innerText = users[u].tempo;
+
+    carregarVideos();
+  } else {
+    error.innerText = "Usuário ou senha incorretos";
+  }
+}
+
+function carregarVideos() {
+  const area = document.getElementById("videosArea");
+  area.innerHTML = "";
+
+  const listaVideos = ["video1.mp4"];
+
+  listaVideos.forEach(video => {
+    const v = document.createElement("video");
+    v.src = users[usuarioLogado].pasta + video;
+    v.controls = true;
+    v.style.width = "100%";
+    v.style.marginTop = "10px";
+    area.appendChild(v);
+  });
+}
+
+function voltarLogin() {
+  dashboard.classList.add("hidden");
+  login.classList.remove("hidden");
+  user.value = "";
+  pass.value = "";
+  error.innerText = "";
+}
+
+function trocarFoto(event) {
+  const file = event.target.files[0];
+  if (file) {
+    photo.src = URL.createObjectURL(file);
+  }
+}
+</script>
+
+</body>
+</html>
